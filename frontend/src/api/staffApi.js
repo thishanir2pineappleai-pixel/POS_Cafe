@@ -28,8 +28,22 @@ export const staffImage = (id) => download(`/staff/${id}/image`); // -> { blob }
 export const staffDocument = (id, slot) => download(`/staff/${id}/documents/${slot}`); // -> { blob, filename }
 
 export const listRoles = (signal) => request('GET', '/roles', { signal }); // -> [{ id, name, staffCount, permissions }]
+export const getRole = (id, signal) => request('GET', `/roles/${id}`, { signal });
 export const createRole = (name) => request('POST', '/roles', { json: { name } });
+export const updateRole = (id, name) => request('PUT', `/roles/${id}`, { json: { name } });
+export const deleteRole = (id) => request('DELETE', `/roles/${id}`);
+export const listPermissions = (signal) => request('GET', '/permissions', { signal });
+export const setRolePermissions = (id, permissions) => request('PUT', `/roles/${id}/permissions`, { json: { permissions } });
 export const listTeams = (signal) => request('GET', '/teams', { signal }); // -> [{ id, name, staffCount }]
+export const getTeam = (id, signal) => request('GET', `/teams/${id}`, { signal });
 export const createTeam = (name) => request('POST', '/teams', { json: { name } });
+export const updateTeam = (id, name) => request('PUT', `/teams/${id}`, { json: { name } });
+export const deleteTeam = (id) => request('DELETE', `/teams/${id}`);
 export const listShifts = (signal) => request('GET', '/shifts', { signal }); // -> [{ id, name, startTime, endTime, active }]
 export const createShift = ({ name, startTime, endTime }) => request('POST', '/shifts', { json: { name, startTime, endTime } });
+export const updateShift = (id, body) => request('PUT', `/shifts/${id}`, { json: body });
+export const setShiftStatus = (id, active) => request('PUT', `/shifts/${id}/status`, { json: { active } });
+export const deleteShift = (id) => request('DELETE', `/shifts/${id}`);
+export const listRoster = (query, signal) => requestPage('GET', '/shifts/roster', { query, signal });
+export const assignRoster = (staffId, body) => request('PUT', `/shifts/roster/${staffId}`, { json: body });
+export const clearRoster = (staffId, query) => request('DELETE', `/shifts/roster/${staffId}`, { query });

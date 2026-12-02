@@ -219,6 +219,18 @@ test('list: newest first, pagination meta, result count', async () => {
   assert.deepEqual(Object.keys(item).sort(), ['active', 'code', 'email', 'id', 'image', 'lastLogin', 'name', 'phone', 'role', 'shift', 'status', 'team']);
 });
 
+test('list: sort by name, staff code and join date with validated direction', async () => {
+  await seed({ name: 'Zed', joinDate: '2024-01-01' });
+  await seed({ name: 'Ada', joinDate: '2025-01-01' });
+  await seed({ name: 'Mina', joinDate: '2023-01-01' });
+  const names = async (sortBy, sortOrder) => (await as(acc.owner, 'GET', `${S}?sortBy=${sortBy}&sortOrder=${sortOrder}`)).body.data.map((row) => row.name);
+  assert.deepEqual(await names('name', 'asc'), ['Ada', 'Mina', 'Zed']);
+  assert.deepEqual(await names('name', 'desc'), ['Zed', 'Mina', 'Ada']);
+  assert.deepEqual(await names('joinDate', 'asc'), ['Mina', 'Zed', 'Ada']);
+  assert.deepEqual(await names('code', 'desc'), ['Mina', 'Ada', 'Zed']);
+  assert.equal((await as(acc.owner, 'GET', `${S}?sortBy=password`)).status, 400);
+});
+
 test('list: search by name, email, phone and staff id', async () => {
   const a = await seed({ name: 'Michel Brown', email: 'michel.brown@paipos.com', phone: '071 137 1137', phoneNormalized: '0711371137' });
   await seed({ name: 'David Anderson', email: 'david@paipos.com' });

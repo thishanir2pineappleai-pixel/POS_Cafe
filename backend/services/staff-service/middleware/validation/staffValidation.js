@@ -192,6 +192,8 @@ function parseListQuery(req) {
     teamId: id('teamId'),
     shiftId: id('shiftId'),
     status: queryOneOf(query, 'status', ['active', 'inactive'], errors),
+    sortBy: queryOneOf(query, 'sortBy', ['createdAt', 'name', 'code', 'joinDate'], errors),
+    sortOrder: queryOneOf(query, 'sortOrder', ['asc', 'desc'], errors),
     shopId: id('shopId'),
     page,
     limit,

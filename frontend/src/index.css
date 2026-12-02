@@ -349,6 +349,55 @@ ul { list-style: none; margin: 0; padding: 0; }
 .gtable__row:last-child { border-bottom: 0; }
 .gtable__head { min-height: 44px; background: var(--th); color: #6b7280; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
 .gtable .b { font-weight: 600; }
+
+/* Roles & Permission */
+.roles-panel { margin-top: 20px; padding: 22px; }
+.roles-panel > h2 { margin-bottom: 18px; font: 600 16px/1.4 var(--font-head); }
+.roles-layout { display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.5fr); gap: 18px; align-items: start; }
+.roles-side { display: grid; gap: 16px; }
+.role-group, .role-permissions { min-width: 0; padding: 16px; border: 1px solid var(--line-soft); border-radius: 8px; background: #fff; }
+.role-group__title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.role-group__title h3, .role-permissions__top h3 { font: 600 14px/1.4 var(--font-head); }
+.role-group__title .btn { height: 36px; padding-inline: 12px; }
+.role-list { display: grid; gap: 6px; }
+.role-list__item { display: grid; grid-template-columns: minmax(0, 1fr) 34px 34px; align-items: center; gap: 5px; min-height: 40px; padding: 3px 6px 3px 10px; border: 1px solid transparent; border-radius: 6px; }
+.role-list__item.is-selected { border-color: #b7e6c3; background: var(--green-50); }
+.role-list__select { overflow: hidden; padding: 7px 4px; border: 0; background: transparent; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.role-list__item .icon-btn { width: 30px; height: 30px; }
+.role-permissions { display: grid; gap: 14px; }
+.role-permissions__top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.role-permissions__top h3 { margin-right: auto; }
+.role-permissions__top .search-input { min-width: 180px; }
+.role-permissions__top .btn { height: 38px; padding-inline: 14px; }
+.role-permissions__table { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: 7px; }
+.role-permissions__row { display: grid; grid-template-columns: minmax(170px, 2fr) repeat(4, minmax(68px, .8fr)); align-items: center; min-width: 520px; min-height: 42px; border-bottom: 1px solid var(--line-soft); }
+.role-permissions__row:last-child { border-bottom: 0; }
+.role-permissions__row > span { padding: 8px 12px; }
+.role-permissions__head { min-height: 38px; background: var(--th); color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.role-permissions__cell { display: grid; place-items: center; }
+.role-permissions__check { width: 16px; height: 16px; accent-color: var(--green); }
+.role-permissions .pagination { margin-top: 0; }
+.role-name-modal { max-width: 520px; padding: 26px 32px; }
+.role-name-modal__header { margin-bottom: 22px; }
+.role-name-modal__header h2 { font: 600 18px/1.35 var(--font-head); }
+.role-name-modal__header p { margin-top: 5px; color: var(--muted); font-size: 13px; }
+.role-name-modal__field .input { height: 44px; }
+.role-name-modal__actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.role-name-modal__actions .btn-wide { min-width: 110px; height: 42px; }
+.role-delete-confirm__target { display: flex; gap: 6px; margin-top: 20px; font-size: 14px; }
+.role-delete-confirm__target span { color: var(--muted); }
+
+@media (max-width: 900px) {
+  .roles-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .roles-panel { padding: 14px; }
+  .role-group, .role-permissions { padding: 12px; }
+  .role-permissions__top { align-items: stretch; }
+  .role-permissions__top h3 { flex-basis: 100%; }
+  .role-permissions__top .search-input { flex: 1 1 100%; }
+  .role-name-modal { padding: 22px 18px; }
+}
 .gtable .m { color: var(--faint); }
 .badge--paid, .badge--active { background: var(--green-100); color: var(--green-600); }
 .badge--preparing { background: var(--orange-100); color: var(--orange-600); }
@@ -876,3 +925,12 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 /* Several profile cards (one per shop or admin) next to the "create" card */
 .card-grid { display: flex; flex-wrap: wrap; gap: 24px; }
+.payroll-overview { margin-block: 24px; }
+.payroll-chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0; }
+.payroll-chart-legend span { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; }
+.payroll-chart-legend i { width: 10px; height: 10px; border-radius: 50%; }
+.payroll-chart-scroll { overflow-x: auto; }
+.payroll-chart-scroll svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.payroll-chart-scroll svg text { fill: #69726e; font: 11px sans-serif; }
+.payroll-stat__change { display: block; margin-top: 5px; color: #69726e; font-size: 12px; }
+.staff-notice { color: #8a5a18; }

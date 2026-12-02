@@ -133,6 +133,20 @@ async function list(auth, query) {
     && (query.status === undefined || s.active === (query.status === 'active'))
     && (query.q === undefined || matches(s, query.q))
   ));
+  if (query.sortBy) {
+    const direction = query.sortOrder === 'desc' ? -1 : 1;
+    const field = query.sortBy;
+    rows.sort((a, b) => {
+      const left = field === 'code' ? a.codeNumber : a[field];
+      const right = field === 'code' ? b.codeNumber : b[field];
+      const compare = field === 'createdAt'
+        ? new Date(left).getTime() - new Date(right).getTime()
+        : field === 'code'
+          ? Number(left) - Number(right)
+          : String(left ?? '').localeCompare(String(right ?? ''), undefined, { sensitivity: 'base' });
+      return (compare || (a.id - b.id)) * direction;
+    });
+  }
   const lk = await lookups(shop);
   const items = rows.slice((query.page - 1) * query.limit, query.page * query.limit).map((r) => listItem(r, lk));
   return { items, meta: buildMeta(rows.length, query.page, query.limit) };

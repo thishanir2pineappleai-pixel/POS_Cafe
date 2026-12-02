@@ -11,3 +11,6 @@
 process.env.REPOSITORY_DRIVER ??= 'memory';
 process.env.MESSAGE_DELIVERY ??= 'none';
 process.env.DEV_SKIP_PHONE_VERIFICATION ??= 'false';
+// Menu route-auth integration tests choose their mode explicitly. Keep unrelated suites independent of a developer's local
+// MENU_REQUIRE_AUTH setting, which is read from backend/.env when the Menu Service loads.
+process.env.MENU_REQUIRE_AUTH ??= 'false';

@@ -9,7 +9,7 @@ import Dropdown from '../../components/common/Dropdown.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import ErrorState from '../../components/common/ErrorState.jsx';
 import {
-  ActivityIcon, CashIcon, CheckCircleIcon, ChevronRightIcon, EditIcon, EyeIcon, ShieldIcon, StaffIcon, SunIcon, CalendarIcon, UserIcon, XCircleIcon,
+  CheckCircleIcon, ChevronRightIcon, EditIcon, EyeIcon, StaffIcon, SunIcon, XCircleIcon,
 } from '../../components/common/Icons.jsx';
 import LoadingState from '../../components/common/LoadingState.jsx';
 import Pagination from '../../components/common/Pagination.jsx';
@@ -26,18 +26,14 @@ import StaffDetails from './StaffDetails.jsx';
 import { options } from './staffFormParts.jsx';
 import { DEFAULT_ROLES, DEFAULT_SHIFTS, DEFAULT_TEAMS, DOCUMENT_SLOTS, PAGE_SIZE, staffTag } from './staffConstants.js';
 import { createBody, fromApi, patchBody, statusChanged } from './staffMapper.js';
+import AttendanceManagement from './AttendanceManagement.jsx';
+import PayrollManagement from './PayrollManagement.jsx';
+import RolesPermissions from './RolesPermissions.jsx';
+import ShiftManagement from './ShiftManagement.jsx';
+import StaffTabs from './StaffTabs.jsx';
 
 const NO_FILTERS = { role: '', team: '', shift: '', status: '' };
 const SUBTITLE = 'Manage your staff, attendance, shifts, and permissions.';
-
-// Only the Staff List tab is built in this stage. The others have designs but are outside the approved scope, so they do nothing yet.
-const TABS = [
-  { id: 'list', label: 'Staff List', Icon: UserIcon, built: true },
-  { id: 'shift', label: 'Shift', Icon: CalendarIcon },
-  { id: 'roles', label: 'Roles & Permission', Icon: ShieldIcon },
-  { id: 'payroll', label: 'Payroll', Icon: CashIcon },
-  { id: 'attendance', label: 'Attendance', Icon: ActivityIcon },
-];
 
 const COLUMNS = ['Staff', 'Role & Team', 'Shift', 'Contact', 'Last Login', 'Status', 'Action'];
 const COLS = '1.5fr 1.1fr .9fr 1.6fr 1fr .8fr 1fr';
@@ -76,12 +72,15 @@ export default function StaffManagement() {
   const { user } = useAuth();
   const isOwner = user?.role === 'Owner';
   const [screen, setScreen] = useState({ name: 'list' }); // list | add | details | edit
+  const [activeTab, setActiveTab] = useState('list');
   const [query, setQuery] = useState('');
   const search = useDebounced(query);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState(NO_FILTERS);
+  const [sort, setSort] = useState('createdAt:desc');
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState(null);
+  const [removedStaff, setRemovedStaff] = useState(null);
   const [toast, setToast] = useState(null);
   const [problem, setProblem] = useState('');
   const [settingUp, setSettingUp] = useState(false);
@@ -107,7 +106,8 @@ export default function StaffManagement() {
   const teamId = idOf(teams, filters.team);
   const shiftId = idOf(shifts, filters.shift);
   const status = filters.status ? filters.status.toLowerCase() : undefined;
-  const list = useResource((signal) => staffApi.listStaff({ q: search, roleId, teamId, shiftId, status, page, limit: PAGE_SIZE }, signal), [search, roleId, teamId, shiftId, status, page]);
+  const [sortBy, sortOrder] = sort.split(':');
+  const list = useResource((signal) => staffApi.listStaff({ q: search, roleId, teamId, shiftId, status, sortBy, sortOrder, page, limit: PAGE_SIZE }, signal), [search, roleId, teamId, shiftId, status, sortBy, sortOrder, page]);
   const detail = useResource((signal) => (screen.id ? staffApi.getStaff(screen.id, signal) : Promise.resolve(null)), [screen.id]);
   const current = detail.data ? fromApi(detail.data) : null;
 
@@ -187,7 +187,17 @@ export default function StaffManagement() {
     if (!result.ok) { setProblem(result.error); return; }
     setProblem('');
     reloadAll();
+    setRemovedStaff(target);
     showToast('Staff deleted successfully', 'The staff record was removed from the list. It is kept and can be restored.');
+  };
+
+  const restoreRemoved = async () => {
+    const result = await attempt(() => staffApi.restoreStaff(removedStaff.id));
+    if (!result.ok) { setProblem(result.error); return; }
+    setRemovedStaff(null);
+    setProblem('');
+    reloadAll();
+    showToast('Staff restored successfully', `${removedStaff.name} is back in the staff list.`);
   };
 
   const title = screen.name === 'add' ? crumbs('Staff Management', 'Staff List', 'Add Staff') : crumbs('Staff Management', 'Staff List');
@@ -196,8 +206,8 @@ export default function StaffManagement() {
   const setupBanner = needsSetup && (
     <section className="panel" role="status">
       <p>
-        There are no roles, teams or shifts yet, and a staff member needs one of each. The Roles and Shift screens are not built yet.
-        {isOwner ? ' Create the starting set (the roles and teams from the design and three shifts with placeholder hours) to continue.' : ' Ask the owner to set them up.'}
+        There are no roles, teams or shifts yet, and a staff member needs one of each.
+        {isOwner ? ' Create the starting set to continue.' : ' Ask the owner to set them up.'}
       </p>
       {isOwner && <button type="button" className="btn btn-outline-green" onClick={setUp} disabled={settingUp}>{settingUp ? 'Creating...' : 'Create roles, teams and shifts'}</button>}
     </section>
@@ -205,18 +215,10 @@ export default function StaffManagement() {
 
   return (
     <MainLayout title={title} subtitle={SUBTITLE} active="Staff Management">
-      {screen.name === 'list' && (
-        <>
-          <div className="staff-tabs" role="tablist">
-            {TABS.map(({ id, label, Icon, built }) => (
-              <button type="button" role="tab" key={id} aria-selected={Boolean(built)} aria-disabled={!built}
-                title={built ? undefined : 'Not built yet in this stage'}
-                className={`staff-tab${built ? ' is-active' : ''}`}>
-                <Icon size={14} />{label}
-              </button>
-            ))}
-          </div>
+      <StaffTabs activeTab={activeTab} isOwner={isOwner} onChange={(id) => { setActiveTab(id); toList(); }}/>
 
+      {activeTab === 'list' && screen.name === 'list' && (
+        <>
           <section className="staff-stats">
             <SummaryCard tone="blue" Icon={StaffIcon} label="Total Staff" value={summary?.totalStaff ?? '–'} />
             <SummaryCard tone="green" Icon={CheckCircleIcon} label="Active Staff" value={summary ? two(summary.activeStaff) : '–'} />
@@ -226,11 +228,13 @@ export default function StaffManagement() {
           </section>
 
           {setupBanner}
+          {isOwner && removedStaff && <section className="panel staff-panel" role="status"><p>{removedStaff.name} was recently removed.</p><button type="button" className="btn btn-outline-green" onClick={restoreRemoved}>Restore staff</button></section>}
 
           <section className="panel staff-panel">
             <div className="staff-panel__top">
               <h2>Staff Details</h2>
               <SearchInput value={query} onChange={updateQuery} placeholder="Search by staff id, name, role, phone, email...." />
+              <label className="field"><span className="field-label">Sort by</span><select className="input" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}><option value="createdAt:desc">Recently added</option><option value="createdAt:asc">Oldest added</option><option value="name:asc">Name A–Z</option><option value="name:desc">Name Z–A</option><option value="code:asc">Staff ID ascending</option><option value="code:desc">Staff ID descending</option><option value="joinDate:asc">Join date oldest</option><option value="joinDate:desc">Join date newest</option></select></label>
               <FilterButton open={filterOpen} onClick={() => setFilterOpen(!filterOpen)} />
               <AddButton label="Add Staff" onClick={() => setScreen({ name: 'add' })} />
             </div>
@@ -283,6 +287,11 @@ export default function StaffManagement() {
           </section>
         </>
       )}
+
+      {activeTab === 'attendance' && <AttendanceManagement />}
+      {activeTab === 'shift' && <ShiftManagement />}
+      {activeTab === 'roles' && <RolesPermissions />}
+      {activeTab === 'payroll' && isOwner && <PayrollManagement />}
 
       {screen.name === 'add' && (
         <>
